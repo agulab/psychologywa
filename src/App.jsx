@@ -571,6 +571,7 @@ const IntakeForm = ({ onClose, initialTherapyType = 'individual' }) => {
     workCover: 'no',
     none: 'no',
     practitioner: '',
+    dateOfBirth: '',
     email: '',
     phone: ''
   });
@@ -733,6 +734,8 @@ const IntakeForm = ({ onClose, initialTherapyType = 'individual' }) => {
             </div>
           )}
           <input className="form-control mb-3" type="text" placeholder={t('yourNamePlaceholder')} value={form.name} onChange={e => setForm({...form, name: e.target.value})} />
+          <p className="form-comment" style={{ marginBottom: '0.25rem' }}>{t('dateOfBirth')}</p>
+          <input className="form-control mb-3" type="date" max={new Date().toISOString().split('T')[0]} value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth: e.target.value})} />
           <input className="form-control mb-3" type="email" placeholder={t('emailAddress')} required value={form.email} onChange={e => setForm({...form, email: e.target.value})} />
           <input className="form-control mb-3" type="tel" placeholder={t('phoneNumber')} required value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} />
         </div>
