@@ -561,7 +561,7 @@ const Collapsible = ({ extra, moreText, lessText, onExpandChange }) => {
 };
 
 const IntakeForm = ({ onClose, initialTherapyType = 'individual' }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [form, setForm] = useState({
     name: '',
     therapyType: initialTherapyType,
@@ -571,9 +571,10 @@ const IntakeForm = ({ onClose, initialTherapyType = 'individual' }) => {
     workCover: 'no',
     none: 'no',
     practitioner: '',
-    dateOfBirth: '',
+    age: '',
     email: '',
-    phone: ''
+    phone: '',
+    preferredLanguage: i18n.language.startsWith('es') ? 'spanish' : 'english'
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -620,7 +621,8 @@ const IntakeForm = ({ onClose, initialTherapyType = 'individual' }) => {
     setLoading(true);
 
     try {
-      await sendEmail('admin@counsellingandclinicalpsychologywa.com.au', form);
+      const recipientEmail = import.meta.env.VITE_INTAKE_RECIPIENT_EMAIL || 'admin@counsellingandclinicalpsychologywa.com.au';
+      await sendEmail(recipientEmail, form);
       setSubmitted(true);
     } catch (err) {
       console.error(err);
@@ -653,7 +655,7 @@ const IntakeForm = ({ onClose, initialTherapyType = 'individual' }) => {
 
         <div className="form-section">
           <h4 className="form-section-title">{t('formSectionTherapyType')}</h4>
-          <div className="flex gap-8">
+          <div className="flex gap-8 mb-3">
             <label className="form-check flex-1">
               <input type="radio" name="therapyType" className="form-check-input" checked={form.therapyType === 'individual'} onChange={() => setForm({...form, therapyType: 'individual'})} />
               <span className="form-check-label font-medium">{t('individualTherapyBtn')}</span>
@@ -661,6 +663,16 @@ const IntakeForm = ({ onClose, initialTherapyType = 'individual' }) => {
             <label className="form-check flex-1">
               <input type="radio" name="therapyType" className="form-check-input" checked={form.therapyType === 'couples'} onChange={() => setForm({...form, therapyType: 'couples'})} />
               <span className="form-check-label font-medium">{t('couplesTherapyBtn')}</span>
+            </label>
+          </div>
+          <div className="flex gap-8">
+            <label className="form-check flex-1">
+              <input type="radio" name="preferredLanguage" className="form-check-input" checked={form.preferredLanguage === 'english'} onChange={() => setForm({...form, preferredLanguage: 'english'})} />
+              <span className="form-check-label font-medium">{t('englishPreferred')}</span>
+            </label>
+            <label className="form-check flex-1">
+              <input type="radio" name="preferredLanguage" className="form-check-input" checked={form.preferredLanguage === 'spanish'} onChange={() => setForm({...form, preferredLanguage: 'spanish'})} />
+              <span className="form-check-label font-medium">{t('spanishPreferred')}</span>
             </label>
           </div>
         </div>
@@ -734,8 +746,7 @@ const IntakeForm = ({ onClose, initialTherapyType = 'individual' }) => {
             </div>
           )}
           <input className="form-control mb-3" type="text" placeholder={t('yourNamePlaceholder')} value={form.name} onChange={e => setForm({...form, name: e.target.value})} />
-          <p className="form-comment" style={{ marginBottom: '0.25rem' }}>{t('dateOfBirth')}</p>
-          <input className="form-control mb-3" type="date" max={new Date().toISOString().split('T')[0]} value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth: e.target.value})} />
+          <input className="form-control mb-3" type="text" inputMode="numeric" pattern="[0-9]*" placeholder={t('age')} required value={form.age} onChange={e => setForm({...form, age: e.target.value.replace(/\D/g, '')})} />
           <input className="form-control mb-3" type="email" placeholder={t('emailAddress')} required value={form.email} onChange={e => setForm({...form, email: e.target.value})} />
           <input className="form-control mb-3" type="tel" placeholder={t('phoneNumber')} required value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} />
         </div>
